@@ -1,11 +1,402 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>age-da</title>
-  </head>
-  <body>
-    test page
-  </body>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classiques + repères parentaux</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --card: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #22d3ee;
+      --ok: #34d399;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(180deg, #020617, var(--bg));
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    .subtitle { color: var(--muted); margin: 0 0 18px; }
+    .sources { color: var(--muted); font-size: .92rem; margin-bottom: 20px; }
+    .sources a { color: var(--accent); text-decoration: none; }
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 900px) {
+      .toolbar {
+        grid-template-columns: 1fr 1fr;
+      }
+      .toolbar input {
+        grid-column: 1 / -1;
+      }
+    }
+    @media (max-width: 560px) {
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+      .toolbar input {
+        grid-column: auto;
+      }
+    }
+    input, select {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: .95rem;
+    }
+    .stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .pill {
+      background: #0b1220;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 6px 10px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: linear-gradient(180deg, #182132, var(--card));
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 14px;
+      min-height: 180px;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .rank {
+      font-weight: 700;
+      font-size: .84rem;
+      color: #bae6fd;
+      background: #083344;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .year { color: var(--muted); font-size: .9rem; }
+    .title { margin: 0 0 10px; font-size: 1rem; line-height: 1.35; }
+    .meta { margin: 6px 0; font-size: .92rem; color: #d1d5db; }
+    .meta strong { color: #f8fafc; }
+    .missing {
+      color: var(--warn);
+      font-size: .9rem;
+      margin-top: 8px;
+    }
+    .ext a {
+      color: var(--ok);
+      text-decoration: none;
+      font-size: .88rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Classiques: classement + infos parentales</h1>
+    <p class="subtitle">Liste 
+Konbini (Disney, Pixar), Première (Ghibli), linfotoutcourt (Asterix) enrichie avec les données de filmspourenfants quand disponibles.</p>
+    <div class="sources">
+      Sources:
+      <a href="https://www.konbini.com/popculture/on-a-classe-objectivement-tous-les-films-animes-classiques-de-chez-disney/" target="_blank" rel="noopener">Konbini (Disney)</a>
+      ·
+      <a href="https://www.konbini.com/popculture/classement-de-tous-les-pixars-du-moins-bon
+-au-meilleur/" target="_blank" rel="noopener">Konbini (Pixar)</a>
+      .
+      <a href="https://www.premiere.fr/Cinema/News-Cinema/Les-films-Ghibli-classes-du-pire-au-meilleur" target="_blank" rel="noopener">Première (Ghibli)</a>
+      .
+      <a href="https://linfotoutcourt.com/asterix-classement-films-series-animation/" target="_blank" rel="noopener">linfotoutcourt (Asterix)</a>
+      .
+      <a 
+href="https://www.filmspourenfants.net/" target="_blank" rel="noopener">filmspourenfants.net</a>
+    </div>
+
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Rechercher un film...">
+      <select id="sort">
+        <option value="age-asc">À partir de</option>
+        <option value="deconseille-asc">Déconseillé</option>
+        <option value="rank-asc">Classement</
+option>
+        <option value="title-asc">Titre (A → Z)</option>
+      </select>
+      <select id="typeFilter">
+        <option value="all">Tous</option>
+        <option value="Disney">Disney</option>
+        <option value="Ghibli">Ghibli</option>
+        <option value="Asterix">Asterix</option>
+        <option value="Pixar">Pixar</option>
+      </select>
+    </div>
+
+    <div class="stats">
+      <div class="pill" id="countAll"></div>
+      <div class="pill" id="countAvailable"></div>
+      <div class="pill" id="countMissing"></div>
+    </div>
+
+    <div id="grid" class="grid"></div>
+  </div>
+
+  <script>
+    const movies = [
+      { rank: 61, title: "Dinosaure", year: 2000, duree: "79 minutes", aPartirDe: "10 ans", deconseille: "9 ans", source: "https://www
+.filmspourenfants.net/dinosaure/" },
+      { rank: 60, title: "Volt, star malgré lui", year: 2008, duree: "96 minutes", aPartirDe: "8 ans", deconseille: "6 ans", source: "https://www.filmspourenfants.net/volt-star-malgre-lui/" },
+      { rank: 59, title: "Chicken Little", year: 2005, duree: "77 minutes", aPartirDe: "8 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/chicken-little/" },
+      { rank: 58, title: "La ferme se rebelle", year: 2004, duree: "76 minutes", aPartirDe: "7 ans", deconseille: "5 ans", source: "https://www.filmspourenfants.net/la-ferme
+-se-rebelle/" },
+      { rank: 57, title: "Bienvenue chez les Robinson", year: 2007, duree: "90 minutes", aPartirDe: "7 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/bienvenue-chez-les-robinson/" },
+      { rank: 56, title: "Mélodie Cocktail", year: 1948, duree: null, aPartirDe: null, deconseille: null, source: null },
+      { rank: 55, title: "Coquin de printemps", year: 1947, duree: "73 minutes", aPartirDe: "7 ans", deconseille: "5 ans", source: "https://www.filmspourenfants.net/coquin-de-printemps/" },
+      { rank: 54, title: "La Boîte à 
+musique", year: 1946, duree: null, aPartirDe: null, deconseille: null, source: null },
+      { rank: 53, title: "Saludos Amigos", year: 1942, duree: "42 minutes", aPartirDe: "5 ans", deconseille: "3 ans", source: "https://www.filmspourenfants.net/saludos-amigos/" },
+      { rank: 52, title: "Ralph 2.0", year: 2018, duree: "113 minutes", aPartirDe: "9 ans", deconseille: "8 ans", source: "https://www.filmspourenfants.net/ralph-2-0/" },
+      { rank: 51, title: "Frère des ours", year: 2003, duree: "85 minutes", aPartirDe: "7 ans", deconseille: "7 ans", source: "https://www
+.filmspourenfants.net/frere-des-ours/" },
+      { rank: 50, title: "La Planète au trésor : Un nouvel univers", year: 2002, duree: "95 minutes", aPartirDe: "8 ans", deconseille: "8 ans", source: "https://www.filmspourenfants.net/la-planete-au-tresor-un-nouvel-univers/" },
+      { rank: 49, title: "Les Trois Caballeros", year: 1944, duree: null, aPartirDe: null, deconseille: null, source: null },
+      { rank: 48, title: "Oliver et Compagnie", year: 1988, duree: "73 minutes", aPartirDe: "8 ans", deconseille: "8 ans", source: "https://www.filmspourenfants.net/oliver-et
+-compagnie/" },
+      { rank: 47, title: "Fantasia 2000", year: 1999, duree: "80 minutes", aPartirDe: "7 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/fantasia-2000/" },
+      { rank: 46, title: "Les Mondes de Ralph", year: 2012, duree: "108 minutes", aPartirDe: "9 ans", deconseille: "8 ans", source: "https://www.filmspourenfants.net/les-mondes-de-ralph/" },
+      { rank: 45, title: "Le Crapaud et le Maître d’école", year: 1949, duree: null, aPartirDe: null, deconseille: null, source: null },
+      { rank: 44, title: "Raya et le 
+Dernier Dragon", year: 2021, duree: "107 minutes", aPartirDe: "11 ans", deconseille: "10 ans", source: "https://www.filmspourenfants.net/raya-et-le-dernier-dragon/" },
+      { rank: 43, title: "Winnie l’ourson", year: 2011, duree: "63 minutes", aPartirDe: "6 ans", deconseille: "3 ans", source: "https://www.filmspourenfants.net/winnie-lourson/" },
+      { rank: 42, title: "Avalonia, l’étrange voyage", year: 2022, duree: "102 minutes", aPartirDe: "11 ans", deconseille: "10 ans", source: "https://www.filmspourenfants.net/avalonia-letrange-voyage/" },
+      { rank: 41, title: "Les Nouveaux 
+Héros", year: 2014, duree: "102 minutes", aPartirDe: "10 ans", deconseille: "8 ans", source: "https://www.filmspourenfants.net/les-nouveaux-heros-big-hero-6/" },
+      { rank: 40, title: "La Reine des neiges 2", year: 2019, duree: "104 minutes", aPartirDe: "8 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/la-reine-des-neiges-2/" },
+      { rank: 39, title: "Atlantide, l’empire perdu", year: 2001, duree: "91 minutes", aPartirDe: "10 ans", deconseille: "8 ans", source: "https://www.filmspourenfants.net/atlantide-lempire-perdu/" },
+      { rank: 38, title: "La Princesse 
+et la Grenouille", year: 2009, duree: "97 minutes", aPartirDe: "9 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/la-princesse-et-la-grenouille/" },
+      { rank: 37, title: "Cendrillon", year: 1950, duree: "74 minutes", aPartirDe: "6 ans", deconseille: "4 ans", source: "https://www.filmspourenfants.net/cendrillon/" },
+      { rank: 36, title: "Les Aventures de Winnie l’ourson", year: 1977, duree: "74 minutes", aPartirDe: "4 ans", deconseille: "2 ans", source: "https://www.filmspourenfants.net/les-aventures-de-winnie-lourson/" },
+      { rank: 35, title: "Vaiana : La 
+Légende du bout du monde", year: 2016, duree: "107 minutes", aPartirDe: "7 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/vaiana-la-legende-du-bout-du-monde/" },
+      { rank: 34, title: "Le Bossu de Notre-Dame", year: 1996, duree: "87 minutes", aPartirDe: "10 ans", deconseille: "8 ans", source: "https://www.filmspourenfants.net/le-bossu-de-notre-dame/" },
+      { rank: 33, title: "Bernard et Bianca au pays des kangourous", year: 1990, duree: "85 minutes", aPartirDe: "8 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/bernard-et
+-bianca-au-pays-des-kangourous/" },
+      { rank: 32, title: "La Belle et la Bête", year: 1991, duree: "91 minutes", aPartirDe: "8 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/la-belle-et-la-bete-1991/" },
+      { rank: 31, title: "Les Aventures de Bernard et Bianca", year: 1977, duree: "76 minutes", aPartirDe: "9 ans", deconseille: "8 ans", source: "https://www.filmspourenfants.net/les-aventures-de-bernard-et-bianca/" },
+      { rank: 30, title: "Raiponce", year: 2010, duree: "100 minutes", aPartirDe: "8 ans", deconseille: "7 ans", source: "https://www
+.filmspourenfants.net/raiponce/" },
+      { rank: 29, title: "Tarzan", year: 1999, duree: "88 minutes", aPartirDe: "7 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/tarzan/" },
+      { rank: 28, title: "Rox et Rouky", year: 1981, duree: "83 minutes", aPartirDe: "8 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/rox-et-rouky/" },
+      { rank: 27, title: "La Belle et le Clochard", year: 1955, duree: "75 minutes", aPartirDe: "6 ans", deconseille: "5 ans", source: "https://www.filmspourenfants.net/la-belle-et-le-clochard/" },
+      { rank: 26, title: "Taram et le Chaudron magique", year: 1985, duree: "80 minutes", aPartirDe: "10 ans", deconseille: "8 ans", source: "https://www.filmspourenfants.net/taram-et-le-chaudron-magique-1985/" },
+      { rank: 25, title: "Encanto : La Fantastique Famille Madrigal", year: 2021, duree: "109 minutes", aPartirDe: "8 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/encanto-la-fantastique-famille-madrigal/" },
+      { rank: 24, title: "La Reine des neiges", year: 2013, duree: "102 minutes", aPartirDe: "8 ans", deconseille: "7 ans", source: "https://
+www.filmspourenfants.net/la-reine-des-neiges/" },
+      { rank: 23, title: "Basil, détective privé", year: 1986, duree: "74 minutes", aPartirDe: "8 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/basil-detective-prive/" },
+      { rank: 22, title: "Pocahontas : Une légende indienne", year: 1995, duree: "81 minutes", aPartirDe: "7 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/pocahontas-une-legende-indienne/" },
+      { rank: 21, title: "Zootopie", year: 2016, duree: "108 minutes", aPartirDe: "10 ans", deconseille: 
+"9 ans", source: "https://www.filmspourenfants.net/zootopie/" },
+      { rank: 20, title: "Bambi", year: 1942, duree: "68 minutes", aPartirDe: "6 ans", deconseille: "5 ans", source: "https://www.filmspourenfants.net/bambi/" },
+      { rank: 19, title: "Peter Pan", year: 1953, duree: "76 minutes", aPartirDe: "7 ans", deconseille: "5 ans", source: "https://www.filmspourenfants.net/peter-pan-1953/" },
+      { rank: 18, title: "Le Livre de la jungle", year: 1967, duree: "78 minutes", aPartirDe: "6 ans", deconseille: "5 ans", source: 
+"https://www.filmspourenfants.net/le-livre-de-la-jungle/" },
+      { rank: 17, title: "Kuzco, l’empereur mégalo", year: 2000, duree: "75 minutes", aPartirDe: "7 ans", deconseille: "4 ans", source: "https://www.filmspourenfants.net/kuzco-lempereur-megalo/" },
+      { rank: 16, title: "La Petite Sirène", year: 1989, duree: "83 minutes", aPartirDe: "7 ans", deconseille: "5 ans", source: "https://www.filmspourenfants.net/la-petite-sirene/" },
+      { rank: 15, title: "Robin des Bois", year: 1973, duree: "83 minutes", aPartirDe: "6 ans", deconseille: "4 ans", source: "https://www.filmspourenfants.net/robin-des
+-bois-1973/" },
+      { rank: 14, title: "Mulan", year: 1998, duree: "84 minutes", aPartirDe: "8 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/mulan/" },
+      { rank: 13, title: "Blanche-Neige et les Sept Nains", year: 1937, duree: "83 minutes", aPartirDe: "7 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/blanche-neige-et-les-sept-nains/" },
+      { rank: 12, title: "Hercule", year: 1997, duree: "89 minutes", aPartirDe: "7 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/hercule/" },
+      { rank: 11, title: "Alice au pays 
+des merveilles", year: 1951, duree: "75 minutes", aPartirDe: "8 ans", deconseille: "6 ans", source: "https://www.filmspourenfants.net/alice-au-pays-des-merveilles/" },
+      { rank: 10, title: "La Belle au bois dormant", year: 1959, duree: "75 minutes", aPartirDe: "7 ans", deconseille: "6 ans", source: "https://www.filmspourenfants.net/la-belle-au-bois-dormant/" },
+      { rank: 9, title: "Pinocchio", year: 1940, duree: "88 minutes", aPartirDe: "7 ans", deconseille: "6 ans", source: "https://www.filmspourenfants.net/pinocchio-1940/" },
+      { rank: 8, title: "Les 101 
+Dalmatiens", year: 1961, duree: "98 minutes", aPartirDe: "7 ans", deconseille: "6 ans", source: "https://www.filmspourenfants.net/les-101-dalmatiens/" },
+      { rank: 7, title: "Merlin l’Enchanteur", year: 1963, duree: "79 minutes", aPartirDe: "6 ans", deconseille: "5 ans", source: "https://www.filmspourenfants.net/merlin-l-enchanteur/" },
+      { rank: 6, title: "Fantasia", year: 1940, duree: "125 minutes", aPartirDe: "9 ans", deconseille: "8 ans", source: "https://www.filmspourenfants.net/fantasia/" },
+      { rank: 5, title: "Lilo et Stitch", year: 2002, duree: "85 minutes", 
+aPartirDe: "9 ans", deconseille: "6 ans", source: "https://www.filmspourenfants.net/lilo-stitch/" },
+      { rank: 4, title: "Aladdin", year: 1992, duree: "87 minutes", aPartirDe: "9 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/aladdin/" },
+      { rank: 3, title: "Dumbo, l’éléphant volant", year: 1941, duree: "64 minutes", aPartirDe: "5 ans", deconseille: "5 ans", source: "https://www.filmspourenfants.net/dumbo/" },
+      { rank: 2, title: "Les Aristochats", year: 1970, duree: "78 minutes", aPartirDe: "5 ans", deconseille: "4 ans", source: "https://www
+.filmspourenfants.net/les-aristochats/" },
+      { rank: 1, title: "Le Roi lion", year: 1994, duree: "89 minutes", aPartirDe: "8 ans", deconseille: "6 ans", source: "https://www.filmspourenfants.net/le-roi-lion-1994/" },
+      { rank: 27, type: "Pixar", title: "Cars 2", year: 2011, duree: "106 minutes", aPartirDe: "9 ans", deconseille: "8 ans", source: "https://www.filmspourenfants.net/cars-2/" },
+      { rank: 26, type: "Pixar", title: "Le Voyage d’Arlo", year: 2015, duree: "93 minutes", aPartirDe: "10 ans", deconseille: "8 ans", source: 
+"https://www.filmspourenfants.net/le-voyage-darlo/" },
+      { rank: 25, type: "Pixar", title: "Cars 3", year: 2017, duree: "102 minutes", aPartirDe: "7 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/cars3/" },
+      { rank: 24, type: "Pixar", title: "Buzz l’Éclair", year: 2022, duree: "109 minutes", aPartirDe: "9 ans", deconseille: "8 ans", source: "https://www.filmspourenfants.net/buzz-leclair/" },
+      { rank: 23, type: "Pixar", title: "Monstres Academy", year: 2013, duree: "102 minutes", aPartirDe: "9 ans", deconseille: "7 ans", source: 
+"https://www.filmspourenfants.net/monstres-academy/" },
+      { rank: 22, type: "Pixar", title: "En avant", year: 2020, duree: "102 minutes", aPartirDe: "8 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/en-avant/" },
+      { rank: 21, type: "Pixar", title: "Le Monde de Dory", year: 2016, duree: "97 minutes", aPartirDe: "7 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/le-monde-de-dory/" },
+      { rank: 20, type: "Pixar", title: "1001 Pattes", year: 1998, duree: "95 minutes", aPartirDe: "8 ans", deconseille: "7 ans", source: "https:
+//www.filmspourenfants.net/1001-pattes/" },
+      { rank: 19, type: "Pixar", title: "Rebelle", year: 2012, duree: "93 minutes", aPartirDe: "10 ans", deconseille: "9 ans", source: "https://www.filmspourenfants.net/rebelle/" },
+      { rank: 18, type: "Pixar", title: "Élémentaire", year: 2023, duree: "109 minutes", aPartirDe: "7 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/elementaire/" },
+      { rank: 17, type: "Pixar", title: "Alerte rouge", year: 2022, duree: "98 minutes", aPartirDe: "9 ans", deconseille: "9 ans", source: "https:
+//www.filmspourenfants.net/alerte-rouge/" },
+      { rank: 16, type: "Pixar", title: "Toy Story 2", year: 1999, duree: "92 minutes", aPartirDe: "7 ans", deconseille: "6 ans", source: "https://www.filmspourenfants.net/toy-story-2/" },
+      { rank: 15, type: "Pixar", title: "Cars", year: 2006, duree: "116 minutes", aPartirDe: "6 ans", deconseille: "4 ans", source: "https://www.filmspourenfants.net/cars/" },
+      { rank: 14, type: "Pixar", title: "Les Indestructibles 2", year: 2018, duree: "125 minutes", aPartirDe: "10 ans", deconseille: "10 ans", source: "https://www.filmspourenfants.net
+/les-indestructibles-2/" },
+      { rank: 13, type: "Pixar", title: "Là-haut", year: 2009, duree: "96 minutes", aPartirDe: "8 ans", deconseille: "6 ans", source: "https://www.filmspourenfants.net/la-haut/" },
+      { rank: 12, type: "Pixar", title: "Luca", year: 2021, duree: "96 minutes", aPartirDe: "7 ans", deconseille: "6 ans", source: "https://www.filmspourenfants.net/luca/" },
+      { rank: 11, type: "Pixar", title: "Toy Story 4", year: 2019, duree: "100 minutes", aPartirDe: "7 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/toy-story-4/" },
+      { rank: 10, type: "Pixar", title: "Soul", year: 2020, duree: "100 minutes", aPartirDe: "9 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/soul/" },
+      { rank: 9, type: "Pixar", title: "Le Monde de Nemo", year: 2003, duree: "100 minutes", aPartirDe: "8 ans", deconseille: "8 ans", source: "https://www.filmspourenfants.net/le-monde-de-nemo/" },
+      { rank: 8, type: "Pixar", title: "Coco", year: 2017, duree: "109 minutes", aPartirDe: "7 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/coco/" },
+      { rank: 7, type: "Pixar", title: "Monstres et Compagnie", year: 
+2001, duree: "92 minutes", aPartirDe: "7 ans", deconseille: "5 ans", source: "https://www.filmspourenfants.net/monstres-et-cie-2001/" },
+      { rank: 6, type: "Pixar", title: "Toy Story 3", year: 2010, duree: "103 minutes", aPartirDe: "8 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/toy-story-3/" },
+      { rank: 5, type: "Pixar", title: "Ratatouille", year: 2007, duree: "111 minutes", aPartirDe: "6 ans", deconseille: "5 ans", source: "https://www.filmspourenfants.net/ratatouille/" },
+      { rank: 4, type: "Pixar", title: 
+"Toy Story", year: 1995, duree: "81 minutes", aPartirDe: "7 ans", deconseille: "6 ans", source: "https://www.filmspourenfants.net/toy-story-1995/" },
+      { rank: 3, type: "Pixar", title: "Les Indestructibles", year: 2004, duree: "115 minutes", aPartirDe: "9 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/les-indestructibles/" },
+      { rank: 2, type: "Pixar", title: "Vice-Versa", year: 2015, duree: "95 minutes", aPartirDe: "10 ans", deconseille: "8 ans", source: "https://www.filmspourenfants.net/vice-versa/" },
+      { rank: 1, type: "Pixar", title: 
+"Wall-E", year: 2008, duree: "98 minutes", aPartirDe: "9 ans", deconseille: "5 ans", source: "https://www.filmspourenfants.net/wall-e/" },
+      { rank: 23, type: "Ghibli", title: "Je peux entendre l’océan", year: 1993, duree: "72 minutes", aPartirDe: "10 ans", deconseille: "2 ans", source: "https://www.filmspourenfants.net/je-peux-entendre-locean/" },
+      { rank: 22, type: "Ghibli", title: "Les contes de Terremer", year: 2006, duree: "116 minutes", aPartirDe: "12 ans", deconseille: "10 ans", source: "https://www.filmspourenfants.net/les-contes-de
+-terremer/" },
+      { rank: 21, type: "Ghibli", title: "Souvenirs de Marnie", year: 2014, duree: "103 minutes", aPartirDe: "12 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/souvenirs-de-marnie/" },
+      { rank: 20, type: "Ghibli", title: "Arrietty, le petit monde des chapardeurs", year: 2010, duree: "94 minutes", aPartirDe: "7 ans", deconseille: "5 ans", source: "https://www.filmspourenfants.net/arrietty-le-petit-monde-des-chapardeurs/" },
+      { rank: 19, type: "Ghibli", title: "Le Royaume des chats", year: 2002, duree: "75 minutes", aPartirDe: "6 
+ans", deconseille: "4 ans", source: "https://www.filmspourenfants.net/le-royaume-des-chats/" },
+      { rank: 18, type: "Ghibli", title: "Si tu tends l’oreille", year: 1995, duree: "111 minutes", aPartirDe: "7 ans", deconseille: "3 ans", source: "https://www.filmspourenfants.net/si-tu-tends-l-oreille/" },
+      { rank: 17, type: "Ghibli", title: "La colline aux coquelicots", year: 2011, duree: "91 minutes", aPartirDe: "10 ans", deconseille: "4 ans", source: "https://www.filmspourenfants.net/la-colline-aux-coquelicots/" },
+      { rank: 16, type: "Ghibli", title: "Souvenirs goutte à goutte", 
+year: 1991, duree: "118 minutes", aPartirDe: "8 ans", deconseille: "3 ans", source: "https://www.filmspourenfants.net/souvenirs-goutte-a-goutte/" },
+      { rank: 15, type: "Ghibli", title: "Pompoko", year: 1994, duree: "119 minutes", aPartirDe: "7 ans", deconseille: "5 ans", source: "https://www.filmspourenfants.net/pompoko/" },
+      { rank: 14, type: "Ghibli", title: "Ponyo sur la falaise", year: 2008, duree: "100 minutes", aPartirDe: "6 ans", deconseille: "5 ans", source: "https://www.filmspourenfants.net/ponyo-sur-la-falaise-pres-de-la-mer/" },
+      { rank: 13, type: "Ghibli", title: "Mes voisins les Yamada", year: 1999, duree: "104 minutes", aPartirDe: "7 ans", deconseille: "4 ans", source: "https://www.filmspourenfants.net/mes-voisins-les-yamada/" },
+      { rank: 12, type: "Ghibli", title: "Kiki la petite sorcière", year: 1989, duree: "102 minutes", aPartirDe: "6 ans", deconseille: "4 ans", source: "https://www.filmspourenfants.net/kiki-la-petite-sorciere/" },
+      { rank: 11, type: "Ghibli", title: "Le tombeau des lucioles", year: 1988, duree: "89 minutes", aPartirDe: "15 ans", deconseille: "12 ans", source: "https://www
+.filmspourenfants.net/le-tombeau-des-lucioles/" },
+      { rank: 10, type: "Ghibli", title: "Le Garçon et le Héron", year: 2023, duree: "125 minutes", aPartirDe: "11 ans", deconseille: "10 ans", source: "https://www.filmspourenfants.net/le-garcon-et-le-heron/" },
+      { rank: 9, type: "Ghibli", title: "Le Château ambulant", year: 2004, duree: "119 minutes", aPartirDe: "10 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/le-chateau-ambulant/" },
+      { rank: 8, type: "Ghibli", title: "Le Château dans le ciel", year: 1986, duree: "124 minutes", aPartirDe: "8 ans", deconseille: "7 ans", source: 
+"https://www.filmspourenfants.net/le-chateau-dans-le-ciel/" },
+      { rank: 7, type: "Ghibli", title: "Nausicaä de la vallée du vent", year: 1984, duree: "116 minutes", aPartirDe: "12 ans", deconseille: "10 ans", source: "https://www.filmspourenfants.net/nausicaa-de-la-vallee-du-vent/" },
+      { rank: 6, type: "Ghibli", title: "Porco Rosso", year: 1992, duree: "93 minutes", aPartirDe: "7 ans", deconseille: "5 ans", source: "https://www.filmspourenfants.net/porco-rosso/" },
+      { rank: 5, type: "Ghibli", title: "Mon voisin Totoro", year: 1988, duree: "86 minutes", aPartirDe: "4 
+ans", deconseille: "4 ans", source: "https://www.filmspourenfants.net/mon-voisin-totoro/" },
+      { rank: 4, type: "Ghibli", title: "Le vent se lève", year: 2013, duree: "126 minutes", aPartirDe: "12 ans", deconseille: "10 ans", source: "https://www.filmspourenfants.net/le-vent-se-leve/" },
+      { rank: 3, type: "Ghibli", title: "Princesse Mononoké", year: 1997, duree: "134 minutes", aPartirDe: "12 ans", deconseille: "10 ans", source: "https://www.filmspourenfants.net/princesse-mononoke/" },
+      { rank: 2, type: "Ghibli", title: "Le Conte de la princesse Kaguya", year: 2014, duree: "137 minutes", 
+aPartirDe: "12 ans", deconseille: "8 ans", source: "https://www.filmspourenfants.net/le-conte-de-la-princesse-kaguya/" },
+      { rank: 1, type: "Ghibli", title: "Le voyage de Chihiro", year: 2002, duree: "125 minutes", aPartirDe: "10 ans", deconseille: "8 ans", source: "https://www.filmspourenfants.net/le-voyage-de-chihiro/" },
+      { rank: 1, type: "Asterix", title: "Les Douze Travaux d’Astérix", year: 1976, duree: "78 minutes", aPartirDe: "8 ans", deconseille: "8 ans", source: "https://www.filmspourenfants.net/les-douze-travaux-dasterix/" },
+      { rank: 2, type: "Asterix", 
+title: "Astérix chez les Bretons", year: 1986, duree: "79 minutes", aPartirDe: "6 ans", deconseille: "6 ans", source: "https://www.filmspourenfants.net/asterix-chez-les-bretons/" },
+      { rank: 3, type: "Asterix", title: "Astérix et Cléopâtre", year: 1968, duree: "72 minutes", aPartirDe: "7 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/asterix-et-cleopatre-1968/" },
+      { rank: 4, type: "Asterix", title: "Le Domaine des Dieux", year: 2014, duree: "85 minutes", aPartirDe: "7 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/asterix-le-domaine-des-dieux/" },
+      { rank: 5, type: "Asterix", title: "Astérix et le Coup du Menhir", year: 1989, duree: "81 minutes", aPartirDe: "8 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/asterix-et-le-coup-du-menhir/" },
+      { rank: 6, type: "Asterix", title: "Astérix & Obélix : Le Combat des Chefs", year: 2025, duree: "25 minutes par épisode", aPartirDe: "8 ans", deconseille: "8 ans", source: "https://www.filmspourenfants.net/asterix-et-obelix-le-combat-des-chefs/" },
+      { rank: 7, type: "Asterix", title: "Astérix le Gaulois", year: 1967, duree: "68 minutes", aPartirDe: "7 
+ans", deconseille: "6 ans", source: "https://www.filmspourenfants.net/asterix-le-gaulois/" },
+      { rank: 8, type: "Asterix", title: "Astérix et la Surprise de César", year: 1985, duree: "79 minutes", aPartirDe: "7 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/asterix-et-la-surprise-de-cesar/" },
+      { rank: 9, type: "Asterix", title: "Astérix et les Indiens", year: 1994, duree: "85 minutes", aPartirDe: "7 ans", deconseille: "6 ans", source: "https://www.filmspourenfants.net/asterix-et-les-indiens/" },
+      { rank: 10, type: "Asterix", title: "Astérix et les Vikings", year: 2006, 
+duree: "78 minutes", aPartirDe: "9 ans", deconseille: "7 ans", source: "https://www.filmspourenfants.net/asterix-et-les-vikings/" },
+      { rank: 11, type: "Asterix", title: "Astérix : Le Secret de la Potion Magique", year: 2018, duree: "85 minutes", aPartirDe: "7 ans", deconseille: "6 ans", source: "https://www.filmspourenfants.net/asterix-le-secret-de-la-potion-magique/" }
+    ].map((movie) => ({ type: "Disney", ...movie }));
+
+    const grid = document.getElementById("grid");
+    const searchInput = document.getElementById("search");
+    const sortInput = document.getElementById("sort");
+    const typeFilterInput = document.getElementById("typeFilter");
+
+    function ageNumber(v) {
+      if (!v) return 999;
+      const m = v.match(/\d+/);
+      return m ? parseInt(m[0], 10) : 999;
+    }
+
+    function getFilteredMovies() {
+      const q = searchInput.value.trim().toLowerCase();
+      const selectedType = typeFilterInput.value;
+      let list = movies.filter((m) => {
+        const matchesSearch = m.title.toLowerCase().includes(q);
+        const matchesType = selectedType === "all" || m.type === selectedType;
+        return matchesSearch && matchesType;
+      });
+
+      const sort = sortInput.value;
+      list.sort((a, b) => {
+        if (sort === "rank-asc") return a.rank - b.rank;
+        if (sort === "rank-desc") return b.rank - a.rank;
+        if (sort === "title-asc") return a.title.localeCompare(b.title, "fr");
+        if (sort === "age-asc") return 
+ageNumber(a.aPartirDe) - ageNumber(b.aPartirDe);
+        if (sort === "deconseille-asc") {
+          const byDeconseille = ageNumber(a.deconseille) - ageNumber(b.deconseille);
+          if (byDeconseille !== 0) return byDeconseille;
+          return a.rank - b.rank;
+        }
+        return 0;
+      });
+      return list;
+    }
+
+    function render() {
+      const list = getFilteredMovies();
+      const availableCount 
+= movies.filter((m) => m.source).length;
+      const missingCount = movies.length - availableCount;
+      document.getElementById("countAll").textContent = `Total films: ${movies.length}`;
+      document.getElementById("countAvailable").textContent = `Infos trouvées: ${availableCount}`;
+      document.getElementById("countMissing").textContent = `Infos manquantes: ${missingCount}`;
+
+      grid.innerHTML = list.map((m) => 
+`
+        <article class="card">
+          <div class="top">
+            <span class="rank">${m.type} #${m.rank}</span>
+            <span class="year">${m.year}</span>
+          </div>
+          <h2 class="title">${m.title}</h2>
+          <p class="meta"><strong>Durée:</strong> ${m.duree ?? "Non disponible"}</p>
+          <p class="meta"><strong>À partir de:</strong> ${m.aPartirDe ?? "Non disponible"}</p>
+          <p class="meta"><strong>Déconseillé aux moins de:</strong> $
+{m.deconseille ?? "Non disponible"}</p>
+          ${m.source ? `<div class="ext"><a href="${m.source}" target="_blank" rel="noopener">Voir la fiche filmspourenfants</a></div>` : `<div class="missing">Aucune fiche correspondante trouvée.</div>`}
+        </article>
+      `).join("");
+    }
+
+    [searchInput, sortInput, typeFilterInput].forEach((el) => {
+      el.addEventListener("input", render);
+      el.addEventListener("change", 
+render);
+    });
+
+    render();
+  </script>
+</body>
 </html>
